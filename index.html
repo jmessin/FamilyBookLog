@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Family Book Log</title>
+<style>
+  :root {
+    --bg: #eef1f4;
+    --panel: #ffffff;
+    --ink: #1b2430;
+    --muted: #5d6a7a;
+    --line: #cfd6de;
+    --accent: #1f5f8b;
+    --accent-dark: #174a6d;
+    --new: #e3f0f8;
+
+    /* One column template shared by the form and the list so they line up */
+    --columns: 150px minmax(0, 1fr) 210px minmax(0, 1.6fr);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  main { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    margin: 0 0 28px;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* ---------- Form ---------- */
+  form {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 16px;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.wide { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  select, input, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  textarea { min-height: 50px; resize: vertical; }
+
+  select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 11px 24px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover:not(:disabled) { background: var(--accent-dark); }
+  button:disabled { background: #9db3c3; cursor: not-allowed; }
+
+  .status { margin: 14px 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--muted); }
+  .status.error { color: #a12d2d; }
+
+  /* ---------- List ---------- */
+  #list {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 16px;
+    align-items: start;
+    padding: 14px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+  }
+
+  .entry.fresh { animation: settle 0.6s ease-out; }
+
+  @keyframes settle {
+    from { background: var(--new); transform: translateY(-8px); }
+    to   { background: var(--panel); transform: none; }
+  }
+
+  .entry .name,
+  .entry .title,
+  .entry .author { font-weight: 600; overflow-wrap: anywhere; }
+  .entry .notes { color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+  .empty {
+    margin: 20px 0 0;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    form { grid-template-columns: 1fr; }
+    .entry { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entry.fresh { animation: none; }
+  }
+</style>
+</head>
+<body>
+    
+<main>
+  <h1>Family Book Log</h1>
+
+  <form id="entry-form">
+    <div class="field">
+      <label for="name">Name</label>
+      <select id="name">
+        <option value="" selected disabled>Choose one</option>
+        <option>Dad</option>
+        <option>Mama</option>
+        <option>Cole</option>
+        <option>Jonah</option>
+        <option>Jules</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" type="text" maxlength="60" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="author">Author</label>
+      <input id="author" type="text" maxlength="60" autocomplete="off">
+    </div>
+
+    <div class="field wide">
+      <label for="notes">Notes</label>
+      <textarea id="notes" maxlength="1000"></textarea>
+    </div>
+
+    <button type="submit" id="submit" disabled>Add entry</button>
+  </form>
+
+  <p class="status" id="status" role="status"></p>
+
+  <p class="empty" id="empty">No entries yet. Fill in every field and press Add entry.</p>
+  <ul id="list"></ul>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, query, orderBy, limit,
+    onSnapshot, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBgItFO_eFXdYRIE-qYzYaCwxQYORg5r-o",
+    authDomain: "familybooklog-93b8a.firebaseapp.com",
+    projectId: "familybooklog-93b8a",
+    storageBucket: "familybooklog-93b8a.firebasestorage.app",
+    messagingSenderId: "191552723031",
+    appId: "1:191552723031:web:ebb151e12f791046f22b12"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const entries = collection(db, 'entries');
+
+  const form = document.getElementById('entry-form');
+  const nameField = document.getElementById('name');
+  const title = document.getElementById('title');
+  const author = document.getElementById('author');
+  const notes = document.getElementById('notes');
+  const submit = document.getElementById('submit');
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  const status = document.getElementById('status');
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle('error', isError);
+  }
+
+  // Button stays disabled until every field has content
+  function checkFilled() {
+    submit.disabled = !(
+      nameField.value && title.value.trim() && author.value.trim() && notes.value.trim()
+    );
+  }
+  [nameField, title, author, notes].forEach(el => {
+    el.addEventListener('input', checkFilled);
+    el.addEventListener('change', checkFilled);
+  });
+
+  // Build one row with textContent so typed text can never run as HTML
+  function cell(className, text) {
+    const div = document.createElement('div');
+    div.className = className;
+    div.textContent = text;
+    return div;
+  }
+
+  function buildRow(data, isFresh) {
+    const row = document.createElement('li');
+    row.className = 'entry' + (isFresh ? ' fresh' : '');
+    row.append(
+      cell('name', data.name),
+      cell('title', data.title),
+      cell('author', data.author),
+      cell('notes', data.notes)
+    );
+    return row;
+  }
+
+  // Live list: newest first, updates for everyone as soon as anyone submits
+  const newestFirst = query(entries, orderBy('createdAt', 'desc'), limit(100));
+  let firstLoad = true;
+
+  onSnapshot(newestFirst, snapshot => {
+    const addedIds = new Set(
+      firstLoad ? [] : snapshot.docChanges().filter(c => c.type === 'added').map(c => c.doc.id)
+    );
+    firstLoad = false;
+
+    list.replaceChildren(...snapshot.docs.map(d => buildRow(d.data(), addedIds.has(d.id))));
+    empty.hidden = snapshot.size > 0;
+  }, error => {
+    console.error(error);
+    setStatus('Could not load entries. Check your Firestore rules.', true);
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+
+    submit.disabled = true;
+    setStatus('Saving…');
+
+    try {
+      await addDoc(entries, {
+        name: nameField.value,
+        title: title.value.trim(),
+        author: author.value.trim(),
+        notes: notes.value.trim(),
+        createdAt: serverTimestamp()
+      });
+      form.reset();
+      setStatus('Entry added.');
+      nameField.focus();
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not save your entry. Please try again.', true);
+    }
+    checkFilled();
+  });
+</script>
+</body>
+</html>
