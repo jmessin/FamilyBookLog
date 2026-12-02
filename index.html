@@ -200,14 +200,17 @@
     onSnapshot, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBgItFO_eFXdYRIE-qYzYaCwxQYORg5r-o",
-    authDomain: "familybooklog-93b8a.firebaseapp.com",
-    projectId: "familybooklog-93b8a",
-    storageBucket: "familybooklog-93b8a.firebasestorage.app",
-    messagingSenderId: "191552723031",
-    appId: "1:191552723031:web:ebb151e12f791046f22b12"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyBgItFO_eFXdYRIE-qYzYaCwxQYORg5r-o",
+  authDomain: "familybooklog-93b8a.firebaseapp.com",
+  projectId: "familybooklog-93b8a",
+  storageBucket: "familybooklog-93b8a.firebasestorage.app",
+  messagingSenderId: "191552723031",
+  appId: "1:191552723031:web:ebb151e12f791046f22b12",
+  measurementId: "G-4SGC5S0ZG3"
+};
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
