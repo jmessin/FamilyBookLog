@@ -1,47 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-
-<title>Family Book Log</title>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>The Mess Book Log</title>
 <style>
   :root {
-    --bg: #eef1f4;
+    --bg: #ffe1d6;
     --panel: #ffffff;
-    --ink: #1b2430;
-    --muted: #5d6a7a;
-    --line: #cfd6de;
-    --accent: #1f5f8b;
-    --accent-dark: #174a6d;
+    --ink: #330008;
+    --muted: #797a5d;
+    --line: #ded8cf;
+    --accent: #8b431f;
+    --accent-dark: #6d1717;
     --new: #e3f0f8;
-
-    /* One column template shared by the form and the list so they line up */
-    --columns: 150px minmax(0, 1fr) 210px minmax(0, 1.6fr);
+    --columns: 150px minmax(0, 1fr) 180px minmax(0, 1.6fr);
   }
-
   * { box-sizing: border-box; }
-
   body {
     margin: 0;
     padding: 48px 20px 80px;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif;
     line-height: 1.5;
   }
-
   main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 28px; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.02em; }
 
-  h1 {
-    margin: 0 0 28px;
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  /* ---------- Form ---------- */
   form {
     display: grid;
     grid-template-columns: var(--columns);
@@ -51,16 +37,9 @@
     border: 1px solid var(--line);
     border-radius: 10px;
   }
-
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field.wide { grid-column: 1 / -1; }
-
-  label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--muted);
-  }
-
+  label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
   select, input, textarea {
     width: 100%;
     padding: 10px 12px;
@@ -70,14 +49,12 @@
     border: 1px solid var(--line);
     border-radius: 6px;
   }
-
-  textarea { min-height: 50px; resize: vertical; }
-
-  select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+  textarea { min-height: 150px; resize: vertical; }
+  select:focus-visible, input:focus-visible,
+  textarea:focus-visible, button:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 1px;
   }
-
   button {
     grid-column: 1 / -1;
     justify-self: start;
@@ -89,15 +66,13 @@
     border: 0;
     border-radius: 6px;
     cursor: pointer;
-    transition: background 0.15s;
   }
   button:hover:not(:disabled) { background: var(--accent-dark); }
-  button:disabled { background: #9db3c3; cursor: not-allowed; }
+  button:disabled { background: #c3b39d; cursor: not-allowed; }
 
   .status { margin: 14px 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--muted); }
   .status.error { color: #a12d2d; }
 
-  /* ---------- List ---------- */
   #list {
     list-style: none;
     margin: 20px 0 0;
@@ -106,7 +81,6 @@
     flex-direction: column;
     gap: 10px;
   }
-
   .entry {
     display: grid;
     grid-template-columns: var(--columns);
@@ -118,19 +92,13 @@
     border-left: 4px solid var(--accent);
     border-radius: 6px;
   }
-
   .entry.fresh { animation: settle 0.6s ease-out; }
-
   @keyframes settle {
     from { background: var(--new); transform: translateY(-8px); }
     to   { background: var(--panel); transform: none; }
   }
-
-  .entry .name,
-  .entry .title,
-  .entry .author { font-weight: 600; overflow-wrap: anywhere; }
+  .entry .name, .entry .title, .entry .author { font-weight: 600; overflow-wrap: anywhere; }
   .entry .notes { color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
-
   .empty {
     margin: 20px 0 0;
     padding: 24px;
@@ -140,27 +108,24 @@
     border-radius: 6px;
   }
 
-  /* ---------- Responsive ---------- */
   @media (max-width: 860px) {
     form { grid-template-columns: 1fr; }
     .entry { grid-template-columns: 1fr; gap: 4px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .entry.fresh { animation: none; }
   }
 </style>
 </head>
 <body>
-    
 <main>
-  <h1>Family Book Log</h1>
+  <h1>The Mess Book Log</h1>
 
-  <form id="entry-form">
-    <div class="field">
-      <label for="name">Name</label>
-      <select id="name">
-        <option value="" selected disabled>Choose one</option>
+  <form id='entry-form'>
+    <div class='field'>
+      <label for='name'>Name</label>
+      <select id='name'>
+        <option value='' selected disabled>Choose one</option>
         <option>Dad</option>
         <option>Mama</option>
         <option>Cole</option>
@@ -169,48 +134,47 @@
       </select>
     </div>
 
-    <div class="field">
-      <label for="title">Title</label>
-      <input id="title" type="text" maxlength="60" autocomplete="off">
+    <div class='field'>
+      <label for='title'>Title</label>
+      <input id='title' type='text' maxlength='60' autocomplete='off'>
     </div>
 
-    <div class="field">
-      <label for="author">Author</label>
-      <input id="author" type="text" maxlength="60" autocomplete="off">
+    <div class='field'>
+      <label for='author'>Author</label>
+      <input id='author' type='text' maxlength='60' autocomplete='off'>
     </div>
 
-    <div class="field wide">
-      <label for="notes">Notes</label>
-      <textarea id="notes" maxlength="1000"></textarea>
+    <div class='field wide'>
+      <label for='notes'>Notes</label>
+      <textarea id='notes' maxlength='1000'></textarea>
     </div>
 
-    <button type="submit" id="submit" disabled>Add entry</button>
+    <button type='submit' id='submit' disabled>Add entry</button>
   </form>
 
-  <p class="status" id="status" role="status"></p>
+  <p class='status' id='status' role='status'></p>
 
-  <p class="empty" id="empty">No entries yet. Fill in every field and press Add entry.</p>
-  <ul id="list"></ul>
+  <p class='empty' id='empty'>Please fill in every field and press add entry.</p>
+  <ul id='list'></ul>
 </main>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+<script type='module'>
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
   import {
     getFirestore, collection, addDoc, query, orderBy, limit,
     onSnapshot, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBgItFO_eFXdYRIE-qYzYaCwxQYORg5r-o",
-  authDomain: "familybooklog-93b8a.firebaseapp.com",
-  projectId: "familybooklog-93b8a",
-  storageBucket: "familybooklog-93b8a.firebasestorage.app",
-  messagingSenderId: "191552723031",
-  appId: "1:191552723031:web:ebb151e12f791046f22b12",
-  measurementId: "G-4SGC5S0ZG3"
-};
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+  // ===== PASTE YOUR FIREBASE CONFIG HERE (Part 2.5) =====
+   const firebaseConfig = {
+    apiKey: "AIzaSyDDWLVZW0ABPW8qnuwKSstUzlMpuE1P_tI",
+    authDomain: "themessbooklog.firebaseapp.com",
+    projectId: "themessbooklog",
+    storageBucket: "themessbooklog.firebasestorage.app",
+    messagingSenderId: "523607125812",
+    appId: "1:523607125812:web:b7c1f733dfcaca79debf61"
+  };
+  // =======================================================
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
@@ -231,7 +195,7 @@ const analytics = getAnalytics(app);
     status.classList.toggle('error', isError);
   }
 
-  // Button stays disabled until every field has content
+  // The button stays disabled until every field has content
   function checkFilled() {
     submit.disabled = !(
       nameField.value && title.value.trim() && author.value.trim() && notes.value.trim()
@@ -242,7 +206,7 @@ const analytics = getAnalytics(app);
     el.addEventListener('change', checkFilled);
   });
 
-  // Build one row with textContent so typed text can never run as HTML
+  // textContent means typed text can never run as HTML
   function cell(className, text) {
     const div = document.createElement('div');
     div.className = className;
@@ -284,7 +248,7 @@ const analytics = getAnalytics(app);
     if (submit.disabled) return;
 
     submit.disabled = true;
-    setStatus('Saving…');
+    setStatus('Saving...');
 
     try {
       await addDoc(entries, {
